@@ -1,6 +1,6 @@
 import { BLOCK_CLASS, parseHeadingLevel, type HeadingLevel } from "@r-a-i-t-h/tessera-sections";
 import type { RecordList } from "./api.js";
-import { getLibrary, publishPageIds, saveRecord, uploadLibrary, type RecordSummary } from "./api.js";
+import { getLibrary, publishedBlogIds, publishQuickBlog, saveRecord, uploadLibrary, type RecordSummary } from "./api.js";
 import {
   bindRichTextField,
   editingToolbar,
@@ -144,9 +144,20 @@ export function tagPickerHtml(tags: string[]): string {
     </div>`;
 }
 
-function liveInstallHtml(site: QuickBlogSiteOptions): string {
+/** Live install is offered only after this blog's index page is already in `publish/`. */
+export function quickBlogInstallOffered(
+  site: QuickBlogSiteOptions,
+  blogId: string,
+  readyBlogIds: readonly string[],
+): boolean {
+  return site.delivery === "pages" && !!site.publishTo?.trim() && readyBlogIds.includes(blogId);
+}
+
+function liveInstallHtml(site: QuickBlogSiteOptions, readyBlogIds: readonly string[], selectedBlogId: string): string {
   if (site.delivery !== "pages" || !site.publishTo?.trim()) return "";
-  return `<p class="editor-prop-wide editor-check"><label><input type="checkbox" name="installLive" checked /> Install on live site (article and blog index only; search index unchanged)</label></p>`;
+  if (!readyBlogIds.length) return "";
+  const hidden = quickBlogInstallOffered(site, selectedBlogId, readyBlogIds) ? "" : " hidden";
+  return `<p class="editor-prop-wide editor-check" data-quick-blog-install${hidden}><label><input type="checkbox" name="installLive" checked /> Add this article to the live blog and index. Other saved articles stay unpublished. Search index unchanged.</label></p>`;
 }
 
 function snapshotNote(site: QuickBlogSiteOptions): string {
@@ -190,6 +201,14 @@ function retagQuickBlogHeading(form: HTMLFormElement, level: HeadingLevel): void
 async function openQuickBlog(listing: RecordList, blogs: EditorNavBlog[], site: QuickBlogSiteOptions): Promise<void> {
   if (!blogs.length) return;
   const defaultBlog = blogs[0]!.id;
+  let readyBlogIds: string[] = [];
+  if (site.delivery === "pages" && site.publishTo?.trim()) {
+    try {
+      readyBlogIds = (await publishedBlogIds()).blogIds;
+    } catch {
+      readyBlogIds = [];
+    }
+  }
   const tags = collectArticleTags(listing);
   const existingIds = existingContentIds(listing);
   const authorDefault = topAuthorForBlog(listing, defaultBlog);
@@ -211,7 +230,7 @@ async function openQuickBlog(listing: RecordList, blogs: EditorNavBlog[], site: 
           <input id="fields.precis" name="fields.precis" class="w3-input w3-border" autocomplete="off" /></p>
         ${tagsFieldHtml()}
         <div class="editor-prop-wide editor-quick-blog-tag-cloud-wrap">${tagPickerHtml(tags)}</div>
-        ${liveInstallHtml(site)}
+        ${liveInstallHtml(site, readyBlogIds, defaultBlog)}
         ${snapshotNote(site)}
         ${formErrorPanel()}
         <p class="editor-prop-wide"><button type="submit" class="w3-button w3-theme">Publish</button>
@@ -270,11 +289,17 @@ async function openQuickBlog(listing: RecordList, blogs: EditorNavBlog[], site: 
   };
   titleInput?.addEventListener("input", updateIdPreview);
 
+  const syncLiveInstall = () => {
+    const row = form.querySelector<HTMLElement>("[data-quick-blog-install]");
+    if (!row) return;
+    row.hidden = !quickBlogInstallOffered(site, readBlogId(form), readyBlogIds);
+  };
   const blogSelect = form.querySelector<HTMLSelectElement>("#quick-blog-blog");
   const authorInput = form.querySelector<HTMLInputElement>("#fields.author");
   blogSelect?.addEventListener("change", () => {
     const blogId = blogSelect.value;
     if (authorInput) authorInput.value = topAuthorForBlog(listing, blogId);
+    syncLiveInstall();
   });
 
   const levelSelect = form.querySelector<HTMLSelectElement>("[data-quick-blog-level]");
@@ -305,7 +330,7 @@ async function openQuickBlog(listing: RecordList, blogs: EditorNavBlog[], site: 
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    void submitQuickBlog(form, listing, existingIds, site, close);
+    void submitQuickBlog(form, listing, existingIds, site, readyBlogIds, close);
   });
 
   updateIdPreview();
@@ -406,6 +431,7 @@ async function submitQuickBlog(
   listing: RecordList,
   existingIds: string[],
   site: QuickBlogSiteOptions,
+  readyBlogIds: readonly string[],
   close: () => void,
 ): Promise<void> {
   const title = form.querySelector<HTMLInputElement>("#quick-blog-title-input")?.value.trim() ?? "";
@@ -473,20 +499,22 @@ async function submitQuickBlog(
     if (tags.length) record.tags = tags;
     await saveRecord("content", id, record);
 
+    const installRow = form.querySelector<HTMLElement>("[data-quick-blog-install]");
     const installLive =
-      site.delivery === "pages" &&
-      !!site.publishTo?.trim() &&
+      installRow instanceof HTMLElement &&
+      !installRow.hidden &&
+      quickBlogInstallOffered(site, blogId, readyBlogIds) &&
       form.querySelector<HTMLInputElement>('[name="installLive"]')?.checked === true;
 
     if (installLive) {
-      await publishPageIds([id, `${blogId}-index`], { install: true, heroAssetId: hero || undefined });
+      await publishQuickBlog(id, blogId, { heroAssetId: hero || undefined });
     }
 
     close();
     await refreshSidebarNav();
     const live = publishedSiteHref(site.origin);
     const message = installLive
-      ? `Published ${id}. Preview is updated; live HTML for this article and index was copied.`
+      ? `Added ${id} to the live blog and index. Preview is updated. Other saved articles were left unpublished.`
       : `Published ${id}. Preview is updated.`;
     showEditorToast(message, { href: PREVIEW_SITE_HREF });
     if (installLive && live) showEditorToast("Open the live site.", { href: live });

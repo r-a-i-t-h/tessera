@@ -565,6 +565,53 @@ export class SiteStore {
     }
   }
 
+  /** Blogs whose index page already has HTML in `publish/`. */
+  async publishedBlogIds(): Promise<string[]> {
+    if (!this.dist) return [];
+    const doc = await this.tryDocument();
+    if (!doc) return [];
+    const { blogIdsWithPublishedIndex } = await import("./quick-blog-publish.js");
+    return blogIdsWithPublishedIndex(doc, this.dist.publishDir);
+  }
+
+  /**
+   * Add one saved article to the live blog. The blog and index HTML already in
+   * `publish/` gain a single card. Other saved articles are not published.
+   */
+  async publishQuickBlog(
+    articleId: string,
+    blogId: string,
+    options: { heroAssetId?: string } = {},
+  ): Promise<{ paths: string[]; installed?: string }> {
+    if (this.publishing) throw new Error("A publish is already running.");
+    this.publishing = true;
+    try {
+      if (!this.dist) throw new Error("No publish directory configured.");
+      const article = articleId.trim();
+      const blog = blogId.trim();
+      if (!article || !blog) throw new Error("Choose an article and a blog.");
+      const doc = await this.loadReadyDocument();
+      if (!doc) throw new Error("Nothing to publish yet. This site needs a layout and at least one page.");
+      const publishTo = doc.site.publishTo?.trim();
+      if (!publishTo) throw new Error("Set Publish to before QuickBlog can update the live site.");
+      const siteRoot = dirname(this.recordsDir);
+      const withDatasets = await embedDatasetsInDocument(siteRoot, doc);
+      const { addQuickBlogArticle } = await import("./quick-blog-publish.js");
+      const heroAssetIds = options.heroAssetId?.trim() ? [options.heroAssetId.trim()] : [];
+      const report = await addQuickBlogArticle(withDatasets, this.dist, article, blog, { heroAssetIds });
+      const { installPublishedPaths } = await import("./install-publish.js");
+      const installed = await installPublishedPaths(
+        this.dist.publishDir,
+        publishTo,
+        report.paths,
+        dirname(this.dist.publishDir),
+      );
+      return { paths: report.paths, installed };
+    } finally {
+      this.publishing = false;
+    }
+  }
+
   async flatten(): Promise<SiteDocument | undefined> {
     return (await this.rebuild()).doc;
   }

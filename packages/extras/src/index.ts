@@ -13,6 +13,16 @@ import { runtimeModule } from "./runtime-module-present.js";
  * ship its own implementations.
  */
 export { bootBlog } from "./blog-runtime.js";
+export {
+  articleListingCards,
+  blogCardsFromHtml,
+  insertBlogCardInOrder,
+  insertPublishedBlogCard,
+  relocateBlogCard,
+  relocateRelativeUrl,
+  replaceArticleCards,
+} from "./blog.js";
+export type { BlogCard } from "./blog-runtime.js";
 export { bootDatasetViews, registerDatasetElements } from "./dataset-element.js";
 export { bootRuntimeModules } from "./runtime-boot.js";
 export type { RuntimeModuleHost, RuntimeModuleMount, RuntimeModuleMountContext } from "./runtime-host.js";

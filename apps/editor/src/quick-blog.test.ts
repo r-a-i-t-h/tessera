@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecordList } from "./api.js";
-import { appendTagToInput, collectArticleTags, topAuthorForBlog } from "./quick-blog.js";
+import { appendTagToInput, collectArticleTags, quickBlogInstallOffered, topAuthorForBlog } from "./quick-blog.js";
 
 function article(
   id: string,
@@ -47,5 +47,14 @@ describe("quick blog helpers", () => {
     expect(appendTagToInput("alpha, Beta", "beta")).toBe("alpha, Beta");
     expect(appendTagToInput("alpha", "Beta")).toBe("alpha, Beta");
     expect(appendTagToInput("", "solo")).toBe("solo");
+  });
+
+  it("offers live install only for a blog whose index is already published", () => {
+    const site = { delivery: "pages" as const, publishTo: "/var/www/hall" };
+    expect(quickBlogInstallOffered(site, "news", ["news"])).toBe(true);
+    expect(quickBlogInstallOffered(site, "diary", ["news"])).toBe(false);
+    expect(quickBlogInstallOffered({ delivery: "pages" }, "news", ["news"])).toBe(false);
+    expect(quickBlogInstallOffered({ ...site, delivery: "snapshot" }, "news", ["news"])).toBe(false);
+    expect(quickBlogInstallOffered({ ...site, publishTo: "  " }, "news", ["news"])).toBe(false);
   });
 });

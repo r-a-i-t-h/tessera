@@ -324,6 +324,26 @@ export function publishPageIds(
   });
 }
 
+export function publishedBlogIds(): Promise<{ ok: true; blogIds: string[] }> {
+  return request("/api/publish/blogs");
+}
+
+/** Add one article to the published blog and index, and copy those files to `publishTo`. */
+export function publishQuickBlog(
+  articleId: string,
+  blogId: string,
+  options: { heroAssetId?: string } = {},
+): Promise<PublishPagesResult> {
+  return request("/api/publish/quick-blog", {
+    method: "POST",
+    body: JSON.stringify({
+      articleId,
+      blogId,
+      ...(options.heroAssetId ? { heroAssetId: options.heroAssetId } : {}),
+    }),
+  });
+}
+
 export function initSite(): Promise<RenderResult> {
   return request("/api/site/init", { method: "POST" });
 }
