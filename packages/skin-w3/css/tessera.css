@@ -1131,6 +1131,11 @@ a.tessera-page-missing,
   margin: 1rem 0;
 }
 
+.tessera-blog-neighbors:not(:empty) {
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--tessera-muted) 40%, transparent);
+}
+
 .tessera-blog-neighbor-start,
 .tessera-blog-neighbor-end {
   justify-self: stretch;
