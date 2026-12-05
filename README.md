@@ -8,6 +8,9 @@ Static small-site CMS: structured records flatten to a validated **`SiteDocument
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | As-built engine contract (packages, pipeline, Zod) |
 | [ROADMAP.md](./ROADMAP.md) | Where the product is, and the work still ahead |
 | [GUIDE.md](./GUIDE.md) | Authoring how-to: YAML, menus, and styles. The editor’s Guide page shows the same notes |
+| [docs/operate.md](./docs/operate.md) | Operating a site from files when the editor UI is down, and reading a published tree when the source is gone |
+| [docs/source-files.md](./docs/source-files.md) | On-disk records, datasets, shell, and the other files publish reads |
+| [docs/published-files.md](./docs/published-files.md) | Pages and snapshot output: what each file contains, and what can be read back |
 | [THEME-BUILDER.md](./THEME-BUILDER.md) | Building theme kits: concepts, folder layout, and manifest syntax |
 | [docs/manual-release.md](./docs/manual-release.md) | Pack locally, seed the VPS cache, and deploy when GitHub Releases are unavailable |
 | [EDITOR-REVIEW.md](./EDITOR-REVIEW.md) | 21 October 2026 review: page types, editor shape, and why we are not rewriting |

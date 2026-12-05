@@ -4,6 +4,8 @@ How menus, styles, and YAML fit together. The same notes are on the editor’s G
 
 Designers shipping a drop-in look should read [THEME-BUILDER.md](./THEME-BUILDER.md) (kit folders, manifest syntax, apply rules).
 
+File formats for the site directory and for a published tree are in [docs/operate.md](./docs/operate.md).
+
 ## On this page
 
 - [YAML indentation](#yaml-indentation)
