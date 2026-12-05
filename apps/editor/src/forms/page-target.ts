@@ -205,7 +205,10 @@ export function renderPageTargetPicker(choices: PageTargetChoices, currentHref: 
   const externalBlock = `<section class="editor-page-target-section editor-page-target-external">
       <p><label for="page-target-external">External url</label>
         <input id="page-target-external" class="w3-input w3-border" data-page-target-external value="${escapeHtml(external)}" /></p>
-      <p><button type="button" class="w3-button w3-theme" data-page-target-use-url>Use this URL</button></p>
+      <p>
+        <button type="button" class="w3-button w3-white" data-picker-close>Cancel</button>
+        <button type="button" class="w3-button w3-theme" data-page-target-use-url>Use this URL</button>
+      </p>
     </section>`;
 
   const filterBlock = `<p class="editor-page-target-filter">

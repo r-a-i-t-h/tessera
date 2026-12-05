@@ -32,6 +32,18 @@ export function openPageTargetPicker(
       </div></div>`;
       bindPageTargetPickerPanels(host);
     };
+    const acceptUrl = () => {
+      const field = host.querySelector<HTMLInputElement>("[data-page-target-external]");
+      const url = field?.value.trim() ?? "";
+      if (url) finish(url);
+    };
+    host.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || !target.hasAttribute("data-page-target-external")) return;
+      event.preventDefault();
+      acceptUrl();
+    });
     host.addEventListener("click", (event) => {
       const button = (event.target as HTMLElement).closest("button");
       if (!button) return;
@@ -43,18 +55,14 @@ export function openPageTargetPicker(
         finish(button.dataset.pickPage);
         return;
       }
-      if (button.hasAttribute("data-page-target-use-url")) {
-        const field = host.querySelector<HTMLInputElement>("[data-page-target-external]");
-        const url = field?.value.trim() ?? "";
-        if (url) finish(url);
-      }
+      if (button.hasAttribute("data-page-target-use-url")) acceptUrl();
     });
     paint();
     document.body.appendChild(host);
     dialog = activateDialog(host, {
       onCancel: () => finish(undefined),
       returnFocus: focusTarget,
-      initialFocus: "[data-picker-close]",
+      initialFocus: "[data-page-target-external]",
       closeOnBackdrop: false,
     });
   });
