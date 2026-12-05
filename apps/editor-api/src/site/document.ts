@@ -45,6 +45,8 @@ export type AuthoredPage = {
   aspectId?: string;
   /** Absent means published. `false` keeps the file and leaves the page out of the site. */
   published?: boolean;
+  /** When true, the published page is left out of the search index. Absent or false means indexed. */
+  hideFromSearch?: boolean;
   type?: string;
   fields?: Record<string, string>;
   tags?: string[];
@@ -144,6 +146,7 @@ export function pageToAuthoring(page: Page): AuthoredPage {
     ...(page.parentId ? { parentId: page.parentId } : {}),
     ...(page.masterLayoutId ? { masterLayoutId: page.masterLayoutId } : {}),
     ...(page.aspectId ? { aspectId: page.aspectId } : {}),
+    ...(page.hideFromSearch ? { hideFromSearch: true } : {}),
     ...(page.type ? { type: page.type } : {}),
     ...(page.fields && Object.keys(page.fields).length ? { fields: page.fields } : {}),
     ...(page.tags?.length ? { tags: page.tags } : {}),
@@ -168,6 +171,7 @@ export function authoredPageToPage(raw: AuthoredPage): Page {
     ...(raw.parentId ? { parentId: raw.parentId } : {}),
     ...(raw.masterLayoutId ? { masterLayoutId: raw.masterLayoutId } : {}),
     ...(raw.aspectId ? { aspectId: raw.aspectId } : {}),
+    ...(raw.hideFromSearch ? { hideFromSearch: true } : {}),
     ...(raw.type ? { type: raw.type } : {}),
     ...(raw.fields && Object.keys(raw.fields).length ? { fields: raw.fields } : {}),
     ...(raw.tags ? { tags: raw.tags } : {}),

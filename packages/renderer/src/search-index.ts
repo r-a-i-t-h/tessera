@@ -93,7 +93,8 @@ export function extractSearchDocuments(document: SiteDocument): SearchIndexDocum
   const pages = flattenPageTree(tree);
   const pathById = new Map(pages.map((node) => [node.page.id, node.path]));
 
-  return document.pages.map((page) => {
+  return document.pages.flatMap((page) => {
+    if (page.hideFromSearch === true) return [];
     const tags = page.tags ?? [];
     const precis = typeof page.fields?.precis === "string" ? page.fields.precis : "";
     return {

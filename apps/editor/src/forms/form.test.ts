@@ -57,7 +57,7 @@ describe("schema forms", () => {
     expect(next.id).toBe("hall");
   });
 
-  it("orders content fields as id/parent, title/frame, type/aspect, description/published, tags", () => {
+  it("orders content fields as id/parent, title/frame, type/aspect, description/published, tags, hide from search", () => {
     expect(CONTENT_FORM.fields.map((field) => field.name)).toEqual([
       "id",
       "parentId",
@@ -68,6 +68,7 @@ describe("schema forms", () => {
       "description",
       "published",
       "tags",
+      "hideFromSearch",
     ]);
   });
 
@@ -130,6 +131,24 @@ describe("schema forms", () => {
     const draft = applySubmitted(CONTENT_FORM, { id: "home", title: "Home" }, { title: "Home", published: false, tags: "news, hall" });
     expect(draft.published).toBe(false);
     expect(draft.tags).toEqual(["news", "hall"]);
+  });
+
+  it("omits hide from search when unchecked and writes true when checked", () => {
+    const missing = renderForm(CONTENT_FORM, { id: "home", title: "Home" });
+    expect(missing).toContain('name="hideFromSearch"');
+    expect(missing).toContain("Hide from search");
+    expect(missing).toContain('name="hideFromSearch" type="checkbox" data-kind="checkbox" />');
+    expect(missing).not.toContain('name="hideFromSearch" type="checkbox" data-kind="checkbox" checked');
+    const cleared = applySubmitted(
+      CONTENT_FORM,
+      { id: "home", title: "Home", hideFromSearch: true },
+      { title: "Home", hideFromSearch: false },
+    );
+    expect(cleared).not.toHaveProperty("hideFromSearch");
+    const hidden = applySubmitted(CONTENT_FORM, { id: "home", title: "Home" }, { title: "Home", hideFromSearch: true });
+    expect(hidden.hideFromSearch).toBe(true);
+    const checked = renderForm(CONTENT_FORM, { id: "home", title: "Home", hideFromSearch: true });
+    expect(checked).toContain('name="hideFromSearch" type="checkbox" data-kind="checkbox" checked');
   });
 
   it("offers inherit for the page frame and omits it when blank", () => {

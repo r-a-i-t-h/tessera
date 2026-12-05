@@ -91,6 +91,8 @@ const authoredPage = z.object({
   aspectId: AspectIdSchema.optional(),
   /** Absent means published. `false` keeps the file and leaves the page out of the site. */
   published: z.boolean().optional(),
+  /** When true, the published page is left out of the search index. Absent or false means indexed. */
+  hideFromSearch: z.boolean().optional(),
   type: id.optional(),
   fields: z.record(z.string()).optional(),
   tags: stringList.optional(),

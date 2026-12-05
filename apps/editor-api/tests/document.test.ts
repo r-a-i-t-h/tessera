@@ -14,4 +14,17 @@ describe("page authoring", () => {
     const plain = pageToAuthoring(authoredPageToPage({ id: "about", title: "About" }));
     expect(plain.masterLayoutId).toBeUndefined();
   });
+
+  it("keeps hideFromSearch only when the page is excluded", () => {
+    const hidden = pageToAuthoring(
+      authoredPageToPage({ id: "note", title: "Note", hideFromSearch: true, zones: {} }),
+    );
+    expect(hidden.hideFromSearch).toBe(true);
+    const indexed = pageToAuthoring(
+      authoredPageToPage({ id: "about", title: "About", hideFromSearch: false }),
+    );
+    expect(indexed.hideFromSearch).toBeUndefined();
+    const missing = pageToAuthoring(authoredPageToPage({ id: "home", title: "Home" }));
+    expect(missing.hideFromSearch).toBeUndefined();
+  });
 });

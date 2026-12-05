@@ -40,6 +40,31 @@ describe("search index", () => {
     expect(hits[0]?.id).toBe("home");
   });
 
+  it("leaves a page out of the index only when hideFromSearch is true", () => {
+    const doc = makeFixtureDoc();
+    const about = doc.pages.find((p) => p.id === "about");
+    const home = doc.pages.find((p) => p.id === "home");
+    const aside = doc.pages.find((p) => p.id === "hidden-aside");
+    if (!about || !home || !aside) throw new Error("fixture pages missing");
+    about.title = "Secret willow grove";
+    about.tags = ["secret-grove"];
+    about.hideFromSearch = true;
+    home.title = "Willow home";
+    aside.hideFromSearch = false;
+    aside.tags = ["still-listed"];
+
+    const docs = extractSearchDocuments(doc);
+    expect(docs.map((row) => row.id)).not.toContain("about");
+    expect(docs.map((row) => row.id)).toContain("home");
+    expect(docs.map((row) => row.id)).toContain("hidden-aside");
+
+    const payload = searchIndexPayload(doc);
+    expect(payload.facets.tags).not.toContain("secret-grove");
+    expect(payload.facets.tags).toContain("still-listed");
+    const hits = runSearch(loadSearchEngine(payload), { query: "willow" });
+    expect(hits.map((hit) => hit.id)).toEqual(["home"]);
+  });
+
   it("extracts path and tags for documents", () => {
     const doc = makeFixtureDoc();
     const about = doc.pages.find((p) => p.id === "about");

@@ -22,6 +22,8 @@ export type FieldSchema = {
   selectIfUnknown?: string;
   /** Checkbox: missing means checked. Checking again omits the key; unchecking writes false. */
   defaultChecked?: boolean;
+  /** Checkbox: missing means unchecked. Checking writes true; unchecking omits the key. */
+  omitUnchecked?: boolean;
   /** String stored as a comma-separated list. */
   list?: boolean;
   inputType?: "text" | "url";
@@ -122,6 +124,7 @@ export const CONTENT_FORM: FormSchema = {
     { name: "description", label: "Description", type: "string" },
     { name: "published", label: "Published", type: "Checkbox", defaultChecked: true },
     { name: "tags", label: "Tags", type: "string", list: true },
+    { name: "hideFromSearch", label: "Hide from search", type: "Checkbox", omitUnchecked: true },
   ],
 };
 

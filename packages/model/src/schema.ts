@@ -221,6 +221,11 @@ export const PageSchema = z.object({
   fields: z.record(z.string()).optional(),
   /** Subject labels for filtering. They do not select a layout or a type. */
   tags: z.array(z.string()).optional(),
+  /**
+   * When true, the page stays published and reachable by URL but is left out of the search index.
+   * Absent or false means the page is indexed.
+   */
+  hideFromSearch: z.boolean().optional(),
   /** Shared items whose zone contributions are merged in order. */
   includes: z.array(z.string()).optional(),
   zones: ZonesSchema.default({}),

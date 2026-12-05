@@ -96,6 +96,7 @@ function displayString(field: FieldSchema, value: unknown): string {
 /**
  * Apply submitted controls onto a copy of the record.
  * Empty optional strings are omitted. A default-checked checkbox omits the key when checked.
+ * An omit-unchecked checkbox omits the key when unchecked.
  */
 export function applySubmitted(
   schema: FormSchema,
@@ -117,6 +118,11 @@ function applyField(target: Record<string, unknown>, field: FieldSchema, raw: Su
     if (field.defaultChecked) {
       if (checked) delete target[field.name];
       else target[field.name] = false;
+      return;
+    }
+    if (field.omitUnchecked) {
+      if (checked) target[field.name] = true;
+      else delete target[field.name];
       return;
     }
     target[field.name] = checked;
